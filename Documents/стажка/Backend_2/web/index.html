@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Backend_2 — Тестовый стенд (PET 2.0 Addresses & Users)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #0b1220;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand { font-weight: 700; font-size: 16px; display: flex; align-items: center; gap: 10px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--danger); }
+    .dot.ok { background: var(--success); }
+    .org-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    input, select {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 10px;
+      border-radius: 6px;
+      font-size: 13px;
+    }
+    input:focus, select:focus { outline: 1px solid var(--primary); border-color: var(--primary); }
+    button {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 7px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    button:hover { background: var(--primary-hover); }
+    button.secondary { background: #334155; }
+    button.secondary:hover { background: #475569; }
+    button.success { background: #059669; }
+    button.success:hover { background: #047857; }
+    button.danger { background: #dc2626; }
+    button.danger:hover { background: #b91c1c; }
+    button.sm { padding: 4px 9px; font-size: 12px; }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      padding: 14px 24px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .tab {
+      background: transparent;
+      color: var(--muted);
+      border-bottom: 2px solid transparent;
+      border-radius: 6px 6px 0 0;
+      padding: 8px 14px;
+    }
+    .tab.active {
+      color: var(--text);
+      background: var(--panel);
+      border-bottom-color: var(--primary);
+    }
+
+    main { padding: 20px 24px; max-width: 1400px; margin: 0 auto; }
+    .grid { display: grid; grid-template-columns: 360px 1fr; gap: 20px; align-items: start; }
+    @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .card h2 { margin: 0 0 12px; font-size: 15px; }
+    .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+    .field label { font-size: 12px; color: var(--muted); }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .addr-item {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    .addr-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .badges { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #334155;
+    }
+    .badge.primary { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid #059669; }
+    .badge.version { background: rgba(59, 130, 246, 0.2); color: #60a5fa; border: 1px solid #2563eb; }
+    .badge.inactive { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+    .meta { font-size: 11px; color: var(--muted); font-family: monospace; margin-top: 4px; }
+    .addr-text { margin: 8px 0; font-size: 14px; }
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+
+    .console {
+      margin-top: 20px;
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+    }
+    .console-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    pre {
+      margin: 0;
+      max-height: 260px;
+      overflow: auto;
+      font-size: 12px;
+      color: #cbd5e1;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .status-ok { color: #34d399; font-weight: 700; }
+    .status-err { color: #f87171; font-weight: 700; }
+
+    dialog {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      width: min(460px, 92vw);
+    }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.65); }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span id="healthDot" class="dot"></span>
+    <span>Backend_2 API Tester</span>
+  </div>
+  <div class="org-bar">
+    <label for="orgInput" style="font-size:12px;color:var(--muted)">X-Organization-ID:</label>
+    <input id="orgInput" value="org-astana-hub" style="width:180px" />
+    <button class="secondary sm" onclick="setOrg('org-astana-hub')">org-astana-hub</button>
+    <button class="secondary sm" onclick="setOrg('org-supplier-1')">org-supplier-1</button>
+    <button class="secondary sm" onclick="setOrg('')">Без заголовка (401)</button>
+  </div>
+</header>
+
+<div class="tabs">
+  <button id="tabBtnAddresses" class="tab active" onclick="switchTab('addresses')">Адреса (/addresses)</button>
+  <button id="tabBtnUsers" class="tab" onclick="switchTab('users')">Пользователи (/users)</button>
+</div>
+
+<main>
+  <!-- TAB 1: ADDRESSES -->
+  <section id="tabAddresses" class="grid">
+    <div class="card">
+      <h2>Создать адрес (POST /addresses)</h2>
+      <div class="field">
+        <label>Страна (country) *</label>
+        <input id="cCountry" value="Kazakhstan" />
+      </div>
+      <div class="field">
+        <label>Город (city) *</label>
+        <input id="cCity" value="Astana" />
+      </div>
+      <div class="field">
+        <label>Адрес, строка 1 (address_line_1) *</label>
+        <input id="cLine1" value="Mangilik El 55/8" />
+      </div>
+      <div class="field">
+        <label>Адрес, строка 2 (address_line_2)</label>
+        <input id="cLine2" placeholder="Pavilion C4.6" />
+      </div>
+      <div class="field">
+        <label>Адрес, строка 3 (address_line_3)</label>
+        <input id="cLine3" placeholder="Office 301" />
+      </div>
+      <div class="field">
+        <label>Индекс (postal_code)</label>
+        <input id="cPostal" value="010000" />
+      </div>
+      <button style="width:100%;margin-top:4px" onclick="createAddress()">Создать адрес</button>
+    </div>
+
+    <div class="card">
+      <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:12px">
+        <h2 style="margin:0">Актуальные адреса организации (GET /addresses)</h2>
+        <button class="secondary sm" onclick="loadAddresses()">Обновить список</button>
+      </div>
+
+      <div class="row" style="margin-bottom:14px">
+        <input id="fSearch" placeholder="Поиск (search)..." style="flex:1;min-width:140px" />
+        <input id="fCity" placeholder="Город (city)" style="width:120px" />
+        <select id="fActive">
+          <option value="">is_active: все</option>
+          <option value="true">true</option>
+          <option value="false">false</option>
+        </select>
+        <input id="fPage" type="number" value="1" min="1" style="width:65px" title="page" />
+        <input id="fPageSize" type="number" value="20" min="1" max="100" style="width:70px" title="page_size" />
+        <button onclick="loadAddresses()">Найти</button>
+      </div>
+
+      <div id="addressesList"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: USERS -->
+  <section id="tabUsers" class="hidden">
+    <div class="card">
+      <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:12px">
+        <h2 style="margin:0">Пользователи и привязанные адреса (GET /users)</h2>
+        <button class="secondary sm" onclick="loadUsers()">Обновить пользователей</button>
+      </div>
+      <div id="usersList"></div>
+    </div>
+  </section>
+
+  <!-- HTTP LOG CONSOLE -->
+  <div class="console">
+    <div class="console-head">
+      <span style="font-size:12px;color:var(--muted)">Лог последнего HTTP-запроса: <span id="logMeta">—</span></span>
+      <button class="secondary sm" onclick="document.getElementById('logBody').textContent=''">Очистить</button>
+    </div>
+    <pre id="logBody">Нажми любую кнопку выше, чтобы отправить запрос на сервер...</pre>
+  </div>
+</main>
+
+<!-- MODAL FOR NEW VERSION / PATCH -->
+<dialog id="editModal">
+  <h3 id="modalTitle" style="margin:0 0 12px;font-size:15px"></h3>
+  <div class="field"><label>Страна</label><input id="mCountry" /></div>
+  <div class="field"><label>Город</label><input id="mCity" /></div>
+  <div class="field"><label>Адрес, строка 1</label><input id="mLine1" /></div>
+  <div class="field"><label>Адрес, строка 2 (пусто = null)</label><input id="mLine2" /></div>
+  <div class="field"><label>Адрес, строка 3 (пусто = null)</label><input id="mLine3" /></div>
+  <div class="field"><label>Индекс (пусто = null)</label><input id="mPostal" /></div>
+  <div class="row" style="justify-content:flex-end;margin-top:14px">
+    <button class="secondary" onclick="document.getElementById('editModal').close()">Отмена</button>
+    <button id="modalSubmitBtn" onclick="submitModal()">Сохранить</button>
+  </div>
+</dialog>
+
+<script>
+  const addressesMap = new Map();
+  let modalState = { mode: 'version', id: null };
+
+  function esc(str) {
+    if (str === null || str === undefined) return '';
+    const map = {
+      '&': '\x26amp;',
+      '<': '\x26lt;',
+      '>': '\x26gt;',
+      '"': '\x26quot;',
+      "'": '\x26#39;',
+    };
+    return String(str).replace(/[&<>"']/g, m => map[m]);
+  }
+
+  function nullable(val) {
+    const t = val.trim();
+    return t === '' ? null : t;
+  }
+
+  async function api(method, path, body = null) {
+    const orgId = document.getElementById('orgInput').value;
+    const headers = {};
+    if (orgId) headers['X-Organization-ID'] = orgId;
+    if (body !== null) headers['Content-Type'] = 'application/json';
+
+    const res = await fetch(path, {
+      method,
+      headers,
+      body: body !== null ? JSON.stringify(body) : undefined,
+    });
+
+    const text = await res.text();
+    let parsed = text;
+    try { parsed = JSON.parse(text); } catch {}
+
+    const meta = document.getElementById('logMeta');
+    meta.innerHTML = `<b>${method} ${esc(path)}</b> → <span class="${res.ok ? 'status-ok' : 'status-err'}">${res.status}</span>`;
+    document.getElementById('logBody').textContent = typeof parsed === 'string' ? parsed : JSON.stringify(parsed, null, 2);
+
+    return { ok: res.ok, status: res.status, data: parsed };
+  }
+
+  function setOrg(val) {
+    document.getElementById('orgInput').value = val;
+    loadAddresses();
+  }
+
+  function switchTab(tab) {
+    document.getElementById('tabAddresses').classList.toggle('hidden', tab !== 'addresses');
+    document.getElementById('tabUsers').classList.toggle('hidden', tab !== 'users');
+    document.getElementById('tabBtnAddresses').classList.toggle('active', tab === 'addresses');
+    document.getElementById('tabBtnUsers').classList.toggle('active', tab === 'users');
+    if (tab === 'users') loadUsers();
+    else loadAddresses();
+  }
+
+  async function checkHealth() {
+    try {
+      const r = await fetch('/health');
+      document.getElementById('healthDot').classList.toggle('ok', r.ok);
+    } catch {
+      document.getElementById('healthDot').classList.remove('ok');
+    }
+  }
+
+  async function loadAddresses() {
+    const params = new URLSearchParams();
+    const search = document.getElementById('fSearch').value.trim();
+    const city = document.getElementById('fCity').value.trim();
+    const isActive = document.getElementById('fActive').value;
+    const page = document.getElementById('fPage').value || '1';
+    const pageSize = document.getElementById('fPageSize').value || '20';
+
+    if (search) params.set('search', search);
+    if (city) params.set('city', city);
+    if (isActive) params.set('is_active', isActive);
+    params.set('page', page);
+    params.set('page_size', pageSize);
+
+    const res = await api('GET', '/addresses?' + params.toString());
+    const box = document.getElementById('addressesList');
+    if (!res.ok) {
+      box.innerHTML = `<div style="color:#f87171;font-size:13px">Ошибка ${res.status}: ${esc(res.data?.error || '')}</div>`;
+      return;
+    }
+
+    const list = res.data.addresses || [];
+    addressesMap.clear();
+    if (list.length === 0) {
+      box.innerHTML = `<div style="color:var(--muted);font-size:13px">Адресов пока нет. Создай первый слева.</div>`;
+      return;
+    }
+
+    box.innerHTML = list.map(a => {
+      addressesMap.set(a.id, a);
+      const parts = [a.country, a.city, a.address_line_1, a.address_line_2, a.address_line_3, a.postal_code].filter(Boolean);
+      return `
+        <div class="addr-item">
+          <div class="addr-top">
+            <div class="badges">
+              <span class="badge version">v${a.version}</span>
+              ${a.is_primary ? '<span class="badge primary">PRIMARY</span>' : ''}
+              ${!a.is_active ? '<span class="badge inactive">INACTIVE</span>' : ''}
+              <span class="badge">${esc(a.type)}</span>
+            </div>
+          </div>
+          <div class="meta">id: ${esc(a.id)}${a.parent_id ? ' | parent_id: ' + esc(a.parent_id) : ''}</div>
+          <div class="addr-text">${esc(parts.join(', '))}</div>
+          <div class="actions">
+            <button class="sm" onclick="openModal('version', '${a.id}')">Новая версия (v${a.version + 1})</button>
+            <button class="secondary sm" onclick="openModal('patch', '${a.id}')">Править опечатку (PATCH)</button>
+            ${!a.is_primary ? `<button class="success sm" onclick="setPrimary('${a.id}')">Сделать основным</button>` : ''}
+            <button class="danger sm" onclick="deleteAddress('${a.id}')">Удалить</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  async function createAddress() {
+    const payload = {
+      country: document.getElementById('cCountry').value,
+      city: document.getElementById('cCity').value,
+      address_line_1: document.getElementById('cLine1').value,
+      address_line_2: nullable(document.getElementById('cLine2').value),
+      address_line_3: nullable(document.getElementById('cLine3').value),
+      postal_code: nullable(document.getElementById('cPostal').value),
+      type: 'ORGANIZATION'
+    };
+    const res = await api('POST', '/addresses', payload);
+    if (res.ok) loadAddresses();
+  }
+
+  function openModal(mode, id) {
+    const a = addressesMap.get(id);
+    if (!a) return;
+    modalState = { mode, id };
+    document.getElementById('modalTitle').textContent =
+      mode === 'version'
+        ? `Выпуск новой версии v${a.version + 1} (POST /addresses/${id}/versions)`
+        : `Исправление на месте без смены версии (PATCH /addresses/${id})`;
+    document.getElementById('mCountry').value = a.country || '';
+    document.getElementById('mCity').value = a.city || '';
+    document.getElementById('mLine1').value = a.address_line_1 || '';
+    document.getElementById('mLine2').value = a.address_line_2 || '';
+    document.getElementById('mLine3').value = a.address_line_3 || '';
+    document.getElementById('mPostal').value = a.postal_code || '';
+    document.getElementById('editModal').showModal();
+  }
+
+  async function submitModal() {
+    const payload = {
+      country: document.getElementById('mCountry').value,
+      city: document.getElementById('mCity').value,
+      address_line_1: document.getElementById('mLine1').value,
+      address_line_2: nullable(document.getElementById('mLine2').value),
+      address_line_3: nullable(document.getElementById('mLine3').value),
+      postal_code: nullable(document.getElementById('mPostal').value),
+    };
+    const path = modalState.mode === 'version'
+      ? `/addresses/${modalState.id}/versions`
+      : `/addresses/${modalState.id}`;
+    const method = modalState.mode === 'version' ? 'POST' : 'PATCH';
+
+    const res = await api(method, path, payload);
+    document.getElementById('editModal').close();
+    if (res.ok) loadAddresses();
+  }
+
+  async function setPrimary(id) {
+    const res = await api('PATCH', `/addresses/${id}/primary`);
+    if (res.ok) loadAddresses();
+  }
+
+  async function deleteAddress(id) {
+    const res = await api('DELETE', `/addresses/${id}`);
+    if (res.ok) loadAddresses();
+  }
+
+  async function loadUsers() {
+    const res = await api('GET', '/users');
+    const box = document.getElementById('usersList');
+    if (!res.ok) {
+      box.innerHTML = `<div style="color:#f87171">Ошибка загрузки пользователей</div>`;
+      return;
+    }
+    const users = Array.isArray(res.data) ? res.data : [];
+    if (users.length === 0) {
+      box.innerHTML = `<div style="color:var(--muted);font-size:13px">В таблице users пока нет записей.</div>`;
+      return;
+    }
+    box.innerHTML = users.map(u => `
+      <div class="addr-item">
+        <div class="addr-top">
+          <b>${esc(u.first_name || '')} ${esc(u.last_name || '')} (${esc(u.email)})</b>
+          <span class="badge">${u.address_id ? 'Адрес привязан' : 'Без адреса'}</span>
+        </div>
+        <div class="meta">user_id: ${esc(u.id)}${u.address_id ? ' | address_id: ' + esc(u.address_id) : ''}</div>
+        <div class="addr-text">${u.address_line_1 ? esc([u.country, u.city, u.address_line_1, u.postal_code].filter(Boolean).join(', ')) : '—'}</div>
+        <div class="actions">
+          <button class="sm" onclick="assignSampleAddress('${u.id}')">Создать и привязать адрес (POST /users/:id/address)</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  async function assignSampleAddress(userId) {
+    const orgId = document.getElementById('orgInput').value || 'org-astana-hub';
+    const res = await api('POST', `/users/${userId}/address`, {
+      organization_id: orgId,
+      country: 'Kazakhstan',
+      city: 'Astana',
+      address_line_1: 'Kabanbay Batyr 11',
+      postal_code: '010000'
+    });
+    if (res.ok) loadUsers();
+  }
+
+  checkHealth();
+  loadAddresses();
+</script>
+</body>
+</html>
